@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Digital School - لوحة تحكم إدارة المدارس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0d253f;
+      --navy-2: #163a63;
+      --blue: #1d63b8;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #102033;
+      --muted: #607288;
+      --border: #dce4ef;
+      --danger: #c62828;
+      --danger-bg: #ffebee;
+      --success: #1b5e20;
+      --success-bg: #e8f5e9;
+      --warning: #e65100;
+      --warning-bg: #fff3e0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .hidden { display: none !important; }
+
+    /* Login Screen */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+    .brand-title { font-size: 24px; font-weight: 800; color: var(--navy); text-align: center; }
+    .brand-sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 24px; }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--navy); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--navy-2); }
+    .btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--navy);
+      margin-top: 8px;
+    }
+    .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; border-radius: 8px; display: inline-block; text-decoration: none; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      display: inline-block;
+    }
+
+    /* Dashboard Layout */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 265px;
+      background: var(--navy);
+      color: #fff;
+      padding: 20px 14px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-brand {
+      font-size: 19px;
+      font-weight: 800;
+      padding: 8px 10px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: 14px;
+    }
+    .nav-item {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      color: rgba(255,255,255,0.85);
+      border: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+    }
+
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e8eef7;
+      color: var(--navy);
+    }
+
+    .content { padding: 20px; max-width: 1400px; width: 100%; margin: 0 auto; }
+
+    .alert-box {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #f5c6cb;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .stat-value { font-size: 26px; font-weight: 800; color: var(--navy); }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-title { font-size: 16px; font-weight: 800; color: var(--navy); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { background: #f8fafd; color: var(--navy); font-weight: 800; }
+
+    .pill-ok { background: var(--success-bg); color: var(--success); padding: 3px 8px; border-radius: 8px; font-weight: 700; }
+    .pill-warn { background: var(--warning-bg); color: var(--warning); padding: 3px 8px; border-radius: 8px; font-weight: 700; }
+    .pill-err { background: var(--danger-bg); color: var(--danger); padding: 3px 8px; border-radius: 8px; font-weight: 700; }
+
+    .menu-toggle { display: none; background: var(--navy); color: #fff; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+
+    @media (max-width: 900px) {
+      .menu-toggle { display: inline-block; }
+      .sidebar {
+        position: fixed;
+        top: 0; right: 0; bottom: 0;
+        z-index: 1000;
+        transform: translateX(100%);
+        transition: 0.25s;
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    @media print {
+      .sidebar, .topbar, .no-print { display: none !important; }
+      .content { padding: 0; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-title">Our Digital School</div>
+      <div class="brand-sub">لوحة تحكم إدارة المدارس — الدخول للمدير والسكرتير والمشرف والأخصائي</div>
+
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="loginEmail" placeholder="example@school.edu.eg" />
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" />
+      </div>
+
+      <button class="btn btn-primary" onclick="loginWithEmail()">تسجيل الدخول</button>
+      <button class="btn btn-outline" onclick="loginWithGoogle()">الدخول بحساب جوجل (Google)</button>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="link-btn" onclick="resetPassword()">نسيت كلمة السر؟</button>
+        <button class="link-btn" onclick="enterDemoMode()">معاينة تجريبية سريعة</button>
+      </div>
+      <p id="loginMsg" style="color:var(--danger); font-size:13px; margin-top:10px; font-weight:700;"></p>
+    </div>
+  </div>
+
+  <!-- شاشة اختيار نوع المدرسة الإجبارية عند إنشاء مدرسة جديدة -->
+  <div id="schoolTypeModal" class="login-wrap hidden">
+    <div class="login-card" style="max-width:520px;">
+      <div class="brand-title">اختر نوع مدرستك</div>
+      <div class="brand-sub">تحديد نوع المدرسة يضبط نظام المصاريف تلقائياً ولا يتغير إلا بموافقة الدعم</div>
+
+      <div class="form-group">
+        <label>اسم المدرسة</label>
+        <input type="text" id="newSchoolName" placeholder="مثال: مدرسة الطبري الإعدادية بنين" />
+      </div>
+      <div class="form-group">
+        <label>نوع المدرسة</label>
+        <select id="newSchoolType">
+          <option value="government">حكومية</option>
+          <option value="experimental">تجريبية</option>
+          <option value="azhar">أزهرية</option>
+          <option value="private_ar">خاصة عربي</option>
+          <option value="private_lang">خاصة لغات</option>
+          <option value="international">دولية</option>
+          <option value="institute">معهد / سنتر</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="createSchoolWithType()">حفظ وإنشاء المدرسة</button>
+    </div>
+  </div>
+
+  <!-- واجهة لوحة التحكم -->
+  <div id="appView" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">Our Digital School</div>
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home', this)">لوحة التحكم الرئيسية</button>
+      <button class="nav-item" data-tab="students" onclick="switchTab('students', this)">إدارة الطلاب</button>
+      <button class="nav-item" data-tab="teachers" onclick="switchTab('teachers', this)">المدرسون والاحتياطي</button>
+      <button class="nav-item" data-tab="attendance" onclick="switchTab('attendance', this)">الحضور والغياب بعذر</button>
+      <button class="nav-item" data-tab="discipline" onclick="switchTab('discipline', this)">الانضباط والمتهربين</button>
+      <button class="nav-item" id="navFinance" data-tab="finance" onclick="switchTab('finance', this)">المصاريف</button>
+      <button class="nav-item" id="navCanteen" data-tab="canteen" onclick="switchTab('canteen', this)">الكانتين</button>
+      <button class="nav-item" data-tab="services" onclick="switchTab('services', this)">الباص والعيادة والرحلات</button>
+      <button class="nav-item" id="navCodes" data-tab="codes" onclick="switchTab('codes', this)">طلبات الانضمام والأكواد</button>
+      <button class="nav-item" id="navSub" data-tab="subscription" onclick="switchTab('subscription', this)">اشتراك المدرسة</button>
+      <button class="nav-item" id="navSettings" data-tab="settings" onclick="switchTab('settings', this)">الإعدادات وسجل التعديلات</button>
+      <button class="nav-item" id="navAdmin" data-tab="admin" onclick="switchTab('admin', this)">لوحة صاحب التطبيق Admin</button>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+          <strong id="activeSchoolLabel">Our Digital School</strong>
+          <span id="schoolTypeBadge" class="badge">حكومية</span>
+          <span id="roleBadge" class="badge">المدير</span>
+        </div>
+        <div class="topbar-left no-print">
+          <select id="schoolSwitcher" onchange="switchSchool(this.value)" style="width:auto; padding:6px 10px;"></select>
+          <button class="btn btn-primary btn-sm" onclick="openNewSchoolModal()">+ مدرسة جديدة</button>
+          <button class="btn btn-outline btn-sm" style="margin-top:0;" onclick="window.print()">تقرير PDF / طباعة</button>
+          <button class="btn btn-danger btn-sm" onclick="logout()">خروج</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="redAlertBox" class="alert-box"></div>
+
+        <!-- 1. الرئيسية -->
+        <section id="tab-home">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">إجمالي الطلاب</div><div class="stat-value" id="statStudents">0</div></div>
+            <div class="stat-card"><div class="stat-label">إجمالي المدرسين</div><div class="stat-value" id="statTeachers">0</div></div>
+            <div class="stat-card"><div class="stat-label">الحاضرون اليوم</div><div class="stat-value" id="statPresent">0</div></div>
+            <div class="stat-card"><div class="stat-label">الغائبون اليوم</div><div class="stat-value" id="statAbsent">0</div></div>
+            <div class="stat-card"><div class="stat-label">المتهربون اليوم</div><div class="stat-value" id="statEscaped">0</div></div>
+            <div class="stat-card"><div class="stat-label">طلبات الانضمام</div><div class="stat-value" id="statRequests">0</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-header"><div class="panel-title">آخر مخالفات الانضباط</div></div>
+              <table>
+                <thead><tr><th>الطالب</th><th>المخالفة</th><th>نقاط السلوك</th></tr></thead>
+                <tbody id="recentDisciplineBody"></tbody>
+              </table>
+            </div>
+            <div class="panel" id="recentFinancePanel">
+              <div class="panel-header"><div class="panel-title" id="recentFinanceTitle">آخر سجل المصاريف</div></div>
+              <table>
+                <thead><tr><th>الطالب</th><th>البيان</th><th>الحالة</th></tr></thead>
+                <tbody id="recentFinanceBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. الطلاب -->
+        <section id="tab-students" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">إدارة الطلاب</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="text" id="studentSearch" placeholder="بحث بالاسم أو الرقم القومي..." oninput="renderStudents()" style="width:220px;" />
+                <button class="btn btn-primary btn-sm" onclick="exportStudentsCSV()">تصدير Excel (CSV)</button>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:14px;">
+              <input type="text" id="stName" placeholder="اسم الطالب الثلاثي / الرباعي" />
+              <input type="text" id="stNationalId" placeholder="الرقم القومي" />
+              <input type="text" id="stClass" placeholder="الفصل (مثال: 2/1)" />
+              <input type="text" id="stParentPhone" placeholder="رقم ولي الأمر (مثال: 2010...)" />
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="addStudent()">+ إضافة طالب وتوليد كود QR</button>
+
+            <div style="overflow-x:auto; margin-top:16px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>كود QR</th><th>الاسم</th><th>الرقم القومي</th><th>الفصل</th><th>ولي الأمر</th><th>نقاط السلوك</th><th>المصاريف</th><th>واتساب</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. المدرسون والاحتياطي -->
+        <section id="tab-teachers" class="hidden">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">حضور المدرسين والتوزيع التلقائي للحصص الاحتياطي</div>
+            </div>
+            <table>
+              <thead>
+                <tr><th>المدرس</th><th>المادة</th><th>موعد الحصة</th><th>الحالة</th><th>إجراء</th></tr>
+              </thead>
+              <tbody id="teachersTableBody"></tbody>
+            </table>
+            <div id="substituteNotice" style="margin-top:14px; font-weight:700; color:var(--navy);"></div>
+          </div>
+        </section>
+
+        <!-- 4. الحضور والغياب بعذر -->
+        <section id="tab-attendance" class="hidden">
+          <div class="panel">
+            <div class="panel-title" style="margin-bottom:12px;">طلبات الغياب بعذر</div>
+            <table>
+              <thead>
+                <tr><th>الطالب</th><th>الفصل</th><th>السبب</th><th>الحالة</th><th>قرار المدير</th></tr>
+              </thead>
+              <tbody id="excusesTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. الانضباط -->
+        <section id="tab-discipline" class="hidden">
+          <div class="panel">
+            <div class="panel-title" style="margin-bottom:12px;">تسجيل مخالفة ولائحة الانضباط</div>
+            <div class="grid-2" style="margin-bottom:12px;">
+              <input type="text" id="discStudentName" placeholder="اسم الطالب" />
+              <select id="discViolation" onchange="suggestPenalty()">
+                <option value="هروب من حصة">هروب من حصة</option>
+                <option value="هروب من مدرسة">هروب من مدرسة</option>
+                <option value="تأخر متكرر">تأخر متكرر</option>
+                <option value="غياب بدون عذر">غياب بدون عذر</option>
+                <option value="سوء سلوك">سوء سلوك</option>
+                <option value="تنمر">تنمر</option>
+                <option value="تخريب">تخريب</option>
+                <option value="غش">غش</option>
+                <option value="موبايل">موبايل</option>
+              </select>
+              <input type="number" id="discPoints" value="5" placeholder="خصم نقاط السلوك" />
+              <input type="text" id="discSuggestion" readonly value="المخالفة (هروب من حصة) — الإجراء المقترح حسب اللائحة: تنبيه / استدعاء ولي أمر / تعهد" />
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="addDisciplineRecord()">حفظ المخالفة وإشعار ولي الأمر</button>
+          </div>
+        </section>
+
+        <!-- 6. المصاريف -->
+        <section id="tab-finance" class="hidden">
+          <div class="panel">
+            <div class="panel-title" id="financeSectionTitle" style="margin-bottom:12px;">إدارة المصاريف</div>
+            <div id="govFinanceBox" class="hidden">
+              <p style="margin-bottom:10px;">نظام المدارس الحكومية / التجريبية / الأزهرية: مصاريف البريد المصري والكتب والإعفاءات (شهداء - تكافل وكرامة - أبناء عاملين - بحث اجتماعي) بدون أقساط أو دفع إلكتروني.</p>
+            </div>
+            <div id="privateFinanceBox" class="hidden">
+              <p style="margin-bottom:10px;">نظام المدارس الخاصة / الدولية / المعاهد: إدارة الأقساط، الخصومات، طرق الدفع، وإيصالات PDF.</p>
+            </div>
+            <table>
+              <thead><tr><th>الطالب</th><th>النوع</th><th>الحالة / المبلغ</th><th>تأكيد</th></tr></thead>
+              <tbody id="financeTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. الكانتين -->
+        <section id="tab-canteen" class="hidden">
+          <div class="panel">
+            <div class="panel-title" style="margin-bottom:12px;">إدارة الكانتين (المدارس الخاصة فقط)</div>
+            <table>
+              <thead><tr><th>الصنف</th><th>السعر</th><th>الحالة</th></tr></thead>
+              <tbody>
+                <tr><td>ساندويتش جبنة</td><td>15 ج</td><td><span class="pill-ok">متوفر</span></td></tr>
+                <tr><td>عصير طبيعي</td><td>10 ج</td><td><span class="pill-ok">متوفر</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 8. الباص والعيادة والرحلات -->
+        <section id="tab-services" class="hidden">
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-title" style="margin-bottom:10px;">الباص المدرسي (GPS مباشر كل 10 ثواني)</div>
+              <p id="busStatusText" style="font-weight:700; color:var(--navy);">باص خط 1 — السائق: أ. محمود — الحالة: في الطريق</p>
+              <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="updateBusPing()">تحديث موقع GPS الآن</button>
+            </div>
+            <div class="panel">
+              <div class="panel-title" style="margin-bottom:10px;">الصحة والعيادة والرحلات</div>
+              <p style="font-size:13px;">تسجيل الحالات المرضية، التحقق من موافقة ولي الأمر على الدواء، وموافقات الرحلات إلكترونياً.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. الأكواد وطلبات الانضمام -->
+        <section id="tab-codes" class="hidden">
+          <div class="panel">
+            <div class="panel-title" style="margin-bottom:10px;">أكواد الانضمام وطلبات الانضمام</div>
+            <p>كود انضمام المدرسين: <strong id="teacherJoinCode">ODS-TCH-2026</strong> — كود الطلاب: <strong>ODS-STU-2026</strong></p>
+            <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="regenerateTeacherCode()">توليد كود مدرسين جديد</button>
+          </div>
+        </section>
+
+        <!-- 10. اشتراك المدرسة -->
+        <section id="tab-subscription" class="hidden">
+          <div class="panel">
+            <div class="panel-title" style="margin-bottom:10px;">اشتراك المدرسة في Our Digital School</div>
+            <p>الباقة الحالية: <strong>مجانية حكومية (حتى 500 طالب)</strong> | الأساسية: 500 ج (حتى 1000) | الاحترافية: 1500 ج (غير محدود)</p>
+            <p style="font-size:13px; color:var(--muted); margin-top:6px;">تنبيه قبل الانتهاء بـ 7 أيام، وعند الانتهاء يتحول الحساب إلى وضع قراءة فقط دون حذف أي بيانات.</p>
+          </div>
+        </section>
+
+        <!-- 11. الإعدادات وسجل التعديلات -->
+        <section id="tab-settings" class="hidden">
+          <div class="panel">
+            <div class="panel-title" style="margin-bottom:10px;">سجل التعديلات (Audit Log - غير قابل للحذف)</div>
+            <table>
+              <thead><tr><th>العملية</th><th>القيمة السابقة</th><th>القيمة الجديدة</th><th>المنفذ</th></tr></thead>
+              <tbody id="auditLogsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 12. Admin -->
+        <section id="tab-admin" class="hidden">
+          <div class="panel">
+            <div class="panel-title" style="margin-bottom:10px;">لوحة صاحب التطبيق (App Admin)</div>
+            <p style="font-size:13px;">إدارة المدارس، تجديد وترقية الباقات، طلبات حذف البيانات، وطلبات تغيير نوع المدرسة.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Web) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithRedirect,
+      getRedirectResult,
+      sendPasswordResetEmail,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      query,
+      where,
+      setDoc,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAhz1uax3FfPoTnE9YROqjFwbtqsqo5Dkg",
+      authDomain: "gen-lang-client-0634911482.firebaseapp.com",
+      projectId: "gen-lang-client-0634911482",
+      storageBucket: "gen-lang-client-0634911482.firebasestorage.app",
+      messagingSenderId: "498101620999",
+      appId: "1:498101620999:web:e68e8bb91c736e605b35a2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
+    let isHandlingAuth = false;
+
+    const state = {
+      demo: false,
+      userEmail: "",
+      role: "principal",
+      schoolId: "demo_school_1",
+      schoolName: "مدرسة الطبري الإعدادية بنين",
+      schoolType: "government",
+      schools: [
+        { id: "demo_school_1", name: "مدرسة الطبري الإعدادية بنين", type: "government" }
+      ],
+      students: [
+        { code: "STU-101", name: "كريم محمد حسن", nid: "31205010101234", cls: "2/1", phone: "201000000001", points: 100, payStatus: "مدفوع بالبريد" },
+        { code: "STU-102", name: "يوسف أحمد علي", nid: "31208020105678", cls: "2/1", phone: "201000000002", points: 95, payStatus: "لم يدفع" }
+      ],
+      teachers: [
+        { name: "أ. أحمد محمود", subject: "رياضيات", slot: "11:00 - 11:45", status: "حاضر" },
+        { name: "أ. منى السيد", subject: "علوم", slot: "11:00 - 11:45", status: "متاح احتياطي" }
+      ],
+      excuses: [
+        { student: "يوسف أحمد علي", cls: "2/1", reason: "مرض - روشتة طبية", status: "قيد المراجعة" }
+      ],
+      disciplines: [
+        { student: "يوسف أحمد علي", violation: "تأخر متكرر", points: -5 }
+      ],
+      auditLogs: []
+    };
+
+    const SCHOOL_TYPE_LABELS = {
+      government: "حكومية",
+      experimental: "تجريبية",
+      azhar: "أزهرية",
+      private_ar: "خاصة عربي",
+      private_lang: "خاصة لغات",
+      international: "دولية",
+      institute: "معهد / سنتر"
+    };
+
+    const ROLE_LABELS = {
+      principal: "المدير",
+      secretary: "السكرتير",
+      supervisor: "المشرف",
+      social_worker: "الأخصائي الاجتماعي",
+      app_admin: "صاحب التطبيق Admin"
+    };
+
+    function setLoginBusy(busy, text = "") {
+      const msg = document.getElementById("loginMsg");
+      msg.style.color = "var(--navy)";
+      msg.textContent = text;
+      document.querySelectorAll("#loginView button").forEach(btn => {
+        btn.disabled = busy;
+      });
+    }
+
+    function showLoginError(text) {
+      const msg = document.getElementById("loginMsg");
+      msg.style.color = "var(--danger)";
+      msg.textContent = text;
+    }
+
+    function isGovType(t) {
+      return t === "government" || t === "experimental" || t === "azhar";
+    }
+
+    function addAudit(action, oldVal, newVal) {
+      state.auditLogs.unshift({
+        action,
+        oldVal: String(oldVal),
+        newVal: String(newVal),
+        by: state.userEmail || "مستخدم النظام"
+      });
+      if (!state.demo && auth.currentUser) {
+        addDoc(collection(db, "schools", state.schoolId, "audit_logs"), {
+          action,
+          oldVal: String(oldVal),
+          newVal: String(newVal),
+          by: state.userEmail,
+          createdAt: serverTimestamp()
+        }).catch(() => {});
+      }
+      renderAuditLogs();
+    }
+
+    let inactivityTimer;
+    function resetInactivity() {
+      clearTimeout(inactivityTimer);
+      inactivityTimer = setTimeout(() => {
+        if (!document.getElementById("appView").classList.contains("hidden")) {
+          logout();
+          alert("تم تسجيل الخروج تلقائياً بعد 30 دقيقة من عدم النشاط.");
+        }
+      }, 30 * 60 * 1000);
+    }
+    ["click", "mousemove", "keydown"].forEach(ev => window.addEventListener(ev, resetInactivity));
+
+    window.loginWithEmail = async function () {
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      if (!email || !pass) {
+        showLoginError("برجاء إدخال البريد الإلكتروني وكلمة المرور.");
+        return;
+      }
+      setLoginBusy(true, "جاري التحقق من الحساب...");
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        await afterAuth(cred.user);
+      } catch (e) {
+        showLoginError("تعذر تسجيل الدخول: تأكد من البريد الإلكتروني وكلمة المرور.");
+      } finally {
+        setLoginBusy(false);
+      }
+    };
+
+    window.loginWithGoogle = async function () {
+      setLoginBusy(true, "جاري التحويل إلى حساب جوجل...");
+      try {
+        await signInWithRedirect(auth, googleProvider);
+      } catch (e) {
+        setLoginBusy(false);
+        showLoginError("تعذر بدء تسجيل الدخول عبر جوجل. تأكد من تفعيل Google في Firebase وتحديث الصفحة.");
+      }
+    };
+
+    window.resetPassword = async function () {
+      const email = document.getElementById("loginEmail").value.trim();
+      if (!email) {
+        showLoginError("اكتب بريدك الإلكتروني أولاً لإرسال رابط استعادة كلمة السر.");
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        const msg = document.getElementById("loginMsg");
+        msg.style.color = "var(--success)";
+        msg.textContent = "تم إرسال رابط إعادة تعيين كلمة السر إلى بريدك.";
+      } catch (e) {
+        showLoginError("تعذر إرسال رابط الاستعادة، تأكد من صحة البريد الإلكتروني.");
+      }
+    };
+
+    window.enterDemoMode = function () {
+      state.demo = true;
+      state.userEmail = "principal@altabary.edu.eg";
+      state.role = "principal";
+      showDashboard();
+    };
+
+    async function afterAuth(user) {
+      if (!user || isHandlingAuth) return;
+      isHandlingAuth = true;
+      try {
+        state.demo = false;
+        state.userEmail = user.email || "";
+        let role = "principal";
+
+        try {
+          const userDoc = await getDoc(doc(db, "users", user.uid));
+          if (userDoc.exists() && userDoc.data().role) {
+            role = userDoc.data().role;
+          }
+        } catch (_) {}
+
+        if (["student", "teacher", "parent"].includes(role)) {
+          await signOut(auth);
+          showLoginError("هذا الحساب مخصص لتطبيق الموبايل فقط وليس له دخول على لوحة الويب.");
+          return;
+        }
+
+        state.role = role;
+        const list = [];
+
+        try {
+          const ownedSnap = await getDocs(query(collection(db, "schools"), where("ownerUid", "==", user.uid)));
+          ownedSnap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        } catch (_) {}
+
+        if (list.length === 0) {
+          document.getElementById("loginView").classList.add("hidden");
+          document.getElementById("schoolTypeModal").classList.remove("hidden");
+          return;
+        }
+
+        state.schools = list;
+        state.schoolId = list[0].id;
+        state.schoolName = list[0].name || "مدرسة جديدة";
+        state.schoolType = list[0].type || "government";
+        showDashboard();
+      } finally {
+        isHandlingAuth = false;
+        setLoginBusy(false);
+      }
+    }
+
+    window.openNewSchoolModal = function () {
+      document.getElementById("schoolTypeModal").classList.remove("hidden");
+    };
+
+    window.createSchoolWithType = async function () {
+      const name = document.getElementById("newSchoolName").value.trim();
+      const type = document.getElementById("newSchoolType").value;
+      if (!name) {
+        alert("برجاء إدخال اسم المدرسة");
+        return;
+      }
+      const newId = "school_" + Date.now();
+      const schoolObj = { id: newId, name, type };
+      state.schools.push(schoolObj);
+      state.schoolId = newId;
+      state.schoolName = name;
+      state.schoolType = type;
+
+      if (!state.demo && auth.currentUser) {
+        await setDoc(doc(db, "schools", newId), {
+          name,
+          type,
+          ownerUid: auth.currentUser.uid,
+          createdAt: serverTimestamp()
+        }).catch(() => {});
+      }
+
+      document.getElementById("schoolTypeModal").classList.add("hidden");
+      showDashboard();
+    };
+
+    window.switchSchool = function (id) {
+      const found = state.schools.find(s => s.id === id);
+      if (!found) return;
+      state.schoolId = found.id;
+      state.schoolName = found.name;
+      state.schoolType = found.type;
+      applyRoleAndTypeRules();
+      renderAll();
+    };
+
+    function showDashboard() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("schoolTypeModal").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      resetInactivity();
+      applyRoleAndTypeRules();
+      renderAll();
+    }
+
+    function applyRoleAndTypeRules() {
+      const gov = isGovType(state.schoolType);
+      const isSecretary = state.role === "secretary";
+
+      document.getElementById("activeSchoolLabel").textContent = `Our Digital School — ${state.schoolName}`;
+      document.getElementById("schoolTypeBadge").textContent = SCHOOL_TYPE_LABELS[state.schoolType] || state.schoolType;
+      document.getElementById("roleBadge").textContent = ROLE_LABELS[state.role] || state.role;
+
+      const switcher = document.getElementById("schoolSwitcher");
+      switcher.innerHTML = state.schools
+        .map(s => `<option value="${s.id}" ${s.id === state.schoolId ? "selected" : ""}>${s.name}</option>`)
+        .join("");
+
+      document.getElementById("navCanteen").classList.toggle("hidden", gov);
+      document.getElementById("govFinanceBox").classList.toggle("hidden", !gov);
+      document.getElementById("privateFinanceBox").classList.toggle("hidden", gov);
+      document.getElementById("financeSectionTitle").textContent = gov
+        ? "مصاريف البريد المصري والإعفاءات (حكومي / تجريبي / أزهري)"
+        : "المصاريف والأقساط والخصومات وإيصالات PDF";
+      document.getElementById("recentFinanceTitle").textContent = gov
+        ? "آخر حالات البريد المصري والإعفاءات"
+        : "آخر دفعات المصاريف والأقساط";
+
+      document.getElementById("navCodes").classList.toggle("hidden", isSecretary);
+      document.getElementById("navSub").classList.toggle("hidden", isSecretary);
+      document.getElementById("navSettings").classList.toggle("hidden", isSecretary);
+      document.getElementById("navAdmin").classList.toggle("hidden", state.role !== "app_admin");
+
+      const unpaidCount = state.students.filter(s => s.payStatus !== "مدفوع بالبريد" && s.payStatus !== "مدفوع").length;
+      document.getElementById("redAlertBox").textContent = gov
+        ? `تنبيه: ${unpaidCount} طلاب لم يتم تأكيد سداد مصاريف البريد المصري لهم`
+        : `تنبيه: ${unpaidCount} طلاب متأخرين في سداد القسط المستحق`;
+    }
+
+    window.switchTab = function (tabName, btnEl) {
+      document.querySelectorAll("section[id^='tab-']").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      document.getElementById("sidebar").classList.remove("open");
+    };
+
+    window.toggleSidebar = function () {
+      document.getElementById("sidebar").classList.toggle("open");
+    };
+
+    window.addStudent = function () {
+      const name = document.getElementById("stName").value.trim();
+      const nid = document.getElementById("stNationalId").value.trim();
+      const cls = document.getElementById("stClass").value.trim();
+      const phone = document.getElementById("stParentPhone").value.trim();
+      if (!name || !cls) {
+        alert("برجاء إدخال اسم الطالب والفصل");
+        return;
+      }
+      const gov = isGovType(state.schoolType);
+      const st = {
+        code: "STU-" + Math.floor(100 + Math.random() * 900),
+        name,
+        nid: nid || "-",
+        cls,
+        phone: phone || "201000000000",
+        points: 100,
+        payStatus: gov ? "لم يدفع (بريد)" : "قسط قادم"
+      };
+      state.students.unshift(st);
+      addAudit("إضافة طالب جديد", "-", `${name} (${cls})`);
+      document.getElementById("stName").value = "";
+      document.getElementById("stNationalId").value = "";
+      document.getElementById("stClass").value = "";
+      document.getElementById("stParentPhone").value = "";
+      renderAll();
+    };
+
+    window.renderStudents = function () {
+      const q = (document.getElementById("studentSearch")?.value || "").trim().toLowerCase();
+      const filtered = state.students.filter(s =>
+        s.name.toLowerCase().includes(q) || s.nid.toLowerCase().includes(q)
+      );
+      document.getElementById("studentsTableBody").innerHTML = filtered.map(s => `
+        <tr>
+          <td><strong>${s.code}</strong></td>
+          <td>${s.name}</td>
+          <td>${s.nid}</td>
+          <td>${s.cls}</td>
+          <td>${s.phone}</td>
+          <td><span class="pill-ok">${s.points} نقطة</span></td>
+          <td><span class="pill-warn">${s.payStatus}</span></td>
+          <td><a class="btn btn-success btn-sm" target="_blank" href="https://wa.me/${s.phone}?text=${encodeURIComponent('متابعة من Our Digital School بخصوص الطالب ' + s.name)}">واتساب</a></td>
+        </tr>
+      `).join("");
+    };
+
+    window.exportStudentsCSV = function () {
+      const rows = [["كود QR", "الاسم", "الرقم القومي", "الفصل", "ولي الأمر", "نقاط السلوك", "المصاريف"]];
+      state.students.forEach(s => rows.push([s.code, s.name, s.nid, s.cls, s.phone, s.points, s.payStatus]));
+      const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "students_our_digital_school.csv";
+      a.click();
+    };
+
+    window.markTeacherAbsentAndDistribute = function (idx) {
+      const t = state.teachers[idx];
+      const oldStatus = t.status;
+      t.status = "غايب عن الحصة";
+      const sub = state.teachers.find((other, i) => i !== idx && other.status.includes("متاح"));
+      if (sub) {
+        sub.status = `احتياطي بدل ${t.name}`;
+        document.getElementById("substituteNotice").textContent =
+          `تم تسجيل ${t.name} غائباً وتوزيع الحصة (${t.slot}) تلقائياً على (${sub.name}) وإرسال إشعار فوري.`;
+      }
+      addAudit(`غياب مدرس (${t.name})`, oldStatus, t.status);
+      renderTeachers();
+    };
+
+    function renderTeachers() {
+      document.getElementById("teachersTableBody").innerHTML = state.teachers.map((t, idx) => `
+        <tr>
+          <td>${t.name}</td>
+          <td>${t.subject}</td>
+          <td>${t.slot}</td>
+          <td><span class="${t.status.includes("غايب") ? "pill-err" : "pill-ok"}">${t.status}</span></td>
+          <td><button class="btn btn-danger btn-sm" onclick="markTeacherAbsentAndDistribute(${idx})">تسجيل غياب وتوزيع احتياطي</button></td>
+        </tr>
+      `).join("");
+    }
+
+    window.decideExcuse = function (idx, decision) {
+      const ex = state.excuses[idx];
+      const oldSt = ex.status;
+      ex.status = decision;
+      addAudit(`قرار عذر غياب (${ex.student})`, oldSt, decision);
+      renderExcuses();
+    };
+
+    function renderExcuses() {
+      document.getElementById("excusesTableBody").innerHTML = state.excuses.map((e, i) => `
+        <tr>
+          <td>${e.student}</td>
+          <td>${e.cls}</td>
+          <td>${e.reason}</td>
+          <td><span class="${e.status === "مقبول" ? "pill-ok" : "pill-warn"}">${e.status}</span></td>
+          <td>
+            <button class="btn btn-success btn-sm" onclick="decideExcuse(${i}, 'مقبول')">قبول العذر</button>
+            <button class="btn btn-danger btn-sm" onclick="decideExcuse(${i}, 'مرفوض')">رفض العذر</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.suggestPenalty = function () {
+      const v = document.getElementById("discViolation").value;
+      document.getElementById("discSuggestion").value = `المخالفة (${v}) — الإجراء المقترح حسب اللائحة: تنبيه / استدعاء ولي أمر / تعهد`;
+    };
+
+    window.addDisciplineRecord = function () {
+      const student = document.getElementById("discStudentName").value.trim();
+      const violation = document.getElementById("discViolation").value;
+      const pts = parseInt(document.getElementById("discPoints").value || "5", 10);
+      if (!student) {
+        alert("اكتب اسم الطالب");
+        return;
+      }
+      state.disciplines.unshift({ student, violation, points: -Math.abs(pts) });
+      const st = state.students.find(x => x.name === student);
+      if (st) st.points = Math.max(0, st.points - Math.abs(pts));
+      addAudit("مخالفة انضباط", "100 نقطة", `${violation} (-${Math.abs(pts)}) للطالب ${student}`);
+      document.getElementById("discStudentName").value = "";
+      renderAll();
+    };
+
+    window.confirmPayment = function (idx) {
+      const gov = isGovType(state.schoolType);
+      const oldVal = state.students[idx].payStatus;
+      state.students[idx].payStatus = gov ? "مدفوع بالبريد" : "مدفوع";
+      addAudit("تأكيد سداد مصاريف", oldVal, state.students[idx].payStatus);
+      renderAll();
+    };
+
+    function renderFinance() {
+      const gov = isGovType(state.schoolType);
+      document.getElementById("financeTableBody").innerHTML = state.students.map((s, i) => `
+        <tr>
+          <td>${s.name}</td>
+          <td>${gov ? "مصاريف البريد المصري" : "قسط دراسي"}</td>
+          <td>${s.payStatus}</td>
+          <td><button class="btn btn-success btn-sm" onclick="confirmPayment(${i})">${gov ? "تم التأكيد - دفع في البريد" : "تسجيل دفعة"}</button></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("recentFinanceBody").innerHTML = state.students.slice(0, 5).map(s => `
+        <tr>
+          <td>${s.name}</td>
+          <td>${gov ? "البريد المصري" : "قسط"}</td>
+          <td>${s.payStatus}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAuditLogs() {
+      document.getElementById("auditLogsBody").innerHTML = state.auditLogs.map(l => `
+        <tr><td>${l.action}</td><td>${l.oldVal}</td><td>${l.newVal}</td><td>${l.by}</td></tr>
+      `).join("");
+    }
+
+    window.updateBusPing = function () {
+      const now = new Date().toLocaleTimeString("ar-EG");
+      document.getElementById("busStatusText").textContent =
+        `باص خط 1 — السائق: أ. محمود — آخر تحديث GPS: ${now} (متصل)`;
+    };
+
+    window.regenerateTeacherCode = function () {
+      document.getElementById("teacherJoinCode").textContent = "ODS-TCH-" + Math.floor(1000 + Math.random() * 9000);
+    };
+
+    function renderAll() {
+      document.getElementById("statStudents").textContent = state.students.length;
+      document.getElementById("statTeachers").textContent = state.teachers.length;
+      document.getElementById("statPresent").textContent = state.students.length;
+      document.getElementById("statAbsent").textContent = 0;
+      document.getElementById("statEscaped").textContent = 0;
+      document.getElementById("statRequests").textContent = state.excuses.length;
+
+      document.getElementById("recentDisciplineBody").innerHTML = state.disciplines.slice(0, 5).map(d => `
+        <tr><td>${d.student}</td><td>${d.violation}</td><td>${d.points}</td></tr>
+      `).join("");
+
+      renderStudents();
+      renderTeachers();
+      renderExcuses();
+      renderFinance();
+      renderAuditLogs();
+    }
+
+    window.logout = async function () {
+      if (!state.demo) {
+        await signOut(auth).catch(() => {});
+      }
+      state.demo = false;
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    };
+
+    getRedirectResult(auth)
+      .then(res => {
+        if (res && res.user) {
+          afterAuth(res.user);
+        }
+      })
+      .catch(() => {
+        showLoginError("تعذر إتمام تسجيل الدخول بحساب جوجل.");
+      });
+
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        afterAuth(user).catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
